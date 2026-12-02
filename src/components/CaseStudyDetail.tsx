@@ -6,6 +6,7 @@ import DetailSidebar from "@/components/DetailSidebar";
 import VoiceNote from "@/components/voice-note/VoiceNote";
 import PasswordGate from "@/components/PasswordGate";
 import DuolingoCharacter from "@/components/duolingo-character/DuolingoCharacter";
+import { OtherWorkLink } from "@/components/Modal";
 
 function slugify(text: string): string {
   return text
@@ -14,6 +15,32 @@ function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
+// Team line under the role tags (frontmatter `team`, see types.ts). The
+// styles live here so the line can't depend on which copy of globals.css is
+// loaded.
+const TEAM_CSS = `
+.detail-team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.detail-team-label {
+  color: var(--color-text-light-muted);
+}
+.detail-team-member a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.detail-team-role {
+  color: var(--color-text-light-muted);
+}
+`;
 
 // The sidebar lists every "###### Heading" found in this case study's own
 // MDX, in the order they appear. So a case study with "###### Process" shows
@@ -135,6 +162,17 @@ export default function CaseStudyDetail({ caseStudy }: { caseStudy: CaseStudy })
   // case study: the project shows only the short "Coming soon" page.
   if (frontmatter.comingSoon) return <ComingSoon frontmatter={frontmatter} />;
 
+  // <OtherWork id="..."> in the MDX opens that item of the frontmatter
+  // `otherWork` list in a panel beside the modal (see Modal.tsx).
+  const components = {
+    ...mdxComponents,
+    OtherWork: ({ id, children }: { id: string; children: ReactNode }) => (
+      <OtherWorkLink item={frontmatter.otherWork.find((o) => o.id === id)}>
+        {children}
+      </OtherWorkLink>
+    ),
+  };
+
   const detail = (
     <>
       <div className="detail-header">
@@ -150,6 +188,26 @@ export default function CaseStudyDetail({ caseStudy }: { caseStudy: CaseStudy })
               ))}
             </div>
           )}
+          {frontmatter.team.length > 0 && (
+            <>
+              <style>{TEAM_CSS}</style>
+              <p className="detail-team">
+                <span className="detail-team-label">Team</span>
+                {frontmatter.team.map((member, i) => (
+                  <span key={`${member.name}-${i}`} className="detail-team-member">
+                    {member.url ? (
+                      <a href={member.url} target="_blank" rel="noreferrer">
+                        {member.name}
+                      </a>
+                    ) : (
+                      member.name
+                    )}
+                    {member.role && <span className="detail-team-role">, {member.role}</span>}
+                  </span>
+                ))}
+              </p>
+            </>
+          )}
         </div>
         <div className="detail-meta">
           <span>{frontmatter.year}</span>
@@ -163,11 +221,14 @@ export default function CaseStudyDetail({ caseStudy }: { caseStudy: CaseStudy })
       </ViewTransition>
 
       <div className="detail-body">
+        {/* Password-protected case studies get no "Summarize this" button:
+            a summary would reveal what the password hides. */}
         <DetailSidebar
           sections={getSectionHeadings(content)}
+          summarizeSlug={frontmatter.private ? undefined : frontmatter.slug}
         />
         <article className="detail-content">
-          <MDXRemote source={content} components={mdxComponents} />
+          <MDXRemote source={content} components={components} />
         </article>
       </div>
     </>

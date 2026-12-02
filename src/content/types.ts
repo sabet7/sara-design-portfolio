@@ -36,6 +36,84 @@ export const CaseStudyFrontmatterSchema = z.object({
   // `variant === "case-study"` rather than just checking truthiness).
   timeline: z.string().optional(),
   role: z.array(z.string()).default([]),
+  // Optional: the people you worked with. Shown under the role tags in the
+  // case study modal. Leave it out (or leave it empty) for solo projects and
+  // nothing is shown. Each person can be written as just a name, or with a role
+  // and a link (name is the only required part):
+  //   team:
+  //     - "Angela He"
+  //     - name: "Kristina Moroz"
+  //       role: "Researcher"
+  //       url: "https://www.linkedin.com/in/..."
+  team: z
+    .array(
+      z.union([
+        z.string().min(1, "team member name can't be empty"),
+        z.object({
+          name: z.string().min(1, "team member name is required"),
+          role: z.string().optional(),
+          url: z.string().url("team member url must be a full link, like https://...").optional(),
+        }),
+      ])
+    )
+    .transform((members) =>
+      members.map((m) => (typeof m === "string" ? { name: m } : m)) as {
+        name: string;
+        role?: string;
+        url?: string;
+      }[]
+    )
+    .default([]),
+  // Optional: the case study summary, written by you. When this is filled in,
+  // the "Summarize this" button shows this exact text and the AI is not used.
+  // Leave it out and the button writes a summary from the page instead. Keep it
+  // to one paragraph of plain text (no markdown).
+  summary: z.string().trim().min(1).optional(),
+  // Optional: other work from this project that is not a case study of its
+  // own. Each item opens in a panel beside the modal when its words are
+  // clicked in the text. In the MDX, write
+  //   <OtherWork id="intake">intake form</OtherWork>
+  // where id matches one of these. image, images, text and url are optional.
+  // For text, leave a blank line between paragraphs.
+  //   image   one picture shown above the text.
+  //   images  any number of pictures or videos, shown under the text in the
+  //           order written. Each can be just a path, or a path with a caption
+  //           (and optional alt text). A path ending in .mp4, .webm or .mov
+  //           plays as a muted, looping video.
+  //             images:
+  //               - "/media/case-studies/millie/character/sketch.png"
+  //               - src: "/media/case-studies/millie/character/motion.mp4"
+  //                 caption: "Blob motion test"
+  otherWork: z
+    .array(
+      z.object({
+        id: z.string().min(1, "otherWork id is required"),
+        title: z.string().min(1, "otherWork title is required"),
+        image: z.string().optional(),
+        images: z
+          .array(
+            z.union([
+              z.string().min(1, "otherWork image path can't be empty"),
+              z.object({
+                src: z.string().min(1, "otherWork image src is required"),
+                caption: z.string().optional(),
+                alt: z.string().optional(),
+              }),
+            ])
+          )
+          .transform((items) =>
+            items.map((m) => (typeof m === "string" ? { src: m } : m)) as {
+              src: string;
+              caption?: string;
+              alt?: string;
+            }[]
+          )
+          .default([]),
+        text: z.string().optional(),
+        url: z.string().url("otherWork url must be a full link").optional(),
+      })
+    )
+    .default([]),
   year: z.string().min(1, "year is required"),
   status: z.string().default("Complete"), // e.g. "In Progress" | "Concept" | "Complete"
   skills: z.array(z.string()).default([]),

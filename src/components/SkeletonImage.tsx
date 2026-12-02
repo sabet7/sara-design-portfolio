@@ -11,8 +11,7 @@ import styles from "./SkeletonImage.module.css";
 const SKELETON_DELAY_MS = 200;
 
 /**
- * Drop-in replacement for next/image's <Image> that shows a shimmering
- * placeholder — but only if the image is actually slow to load (a bad
+ * Drop-in replacement for next/image's <Image> that shows a placeholder — but only if the image is actually slow to load (a bad
  * wifi connection, a big file). On a normal fast load, SKELETON_DELAY_MS
  * elapses before the skeleton would even appear, so it never flashes.
  * Requires a positioned parent when used with `fill`, same as <Image>
@@ -37,7 +36,12 @@ export default function SkeletonImage(props: ImageProps) {
 
   return (
     <>
-      {showSkeleton && !settled && <div className={styles.skeleton} aria-hidden="true" />}
+      {showSkeleton && !settled && <div className={styles.skeleton} aria-hidden="true">
+          {/* The three ink drops (see SkeletonImage.module.css). */}
+          <span />
+          <span />
+          <span />
+        </div>}
       {!failed && (
         <Image
           {...props}

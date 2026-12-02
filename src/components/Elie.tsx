@@ -37,6 +37,15 @@ const PROFILE_SRC_CANDIDATES = [
   "/media/elie/sara-profile.webp",
 ];
 
+// The photo in the About view starts frosted (blurred, with a dark edge) each
+// time Elie opens, then slowly clears by itself. FROST_HOLD_MS is how long it
+// stays frosted after the photo has loaded (raise it to hold longer),
+// FROST_FADE_MS is how long the clearing takes, FROST_BLUR_PX is how blurred it
+// starts. The animation lives in SHEET_CSS below.
+const FROST_HOLD_MS = 2000;
+const FROST_FADE_MS = 3200;
+const FROST_BLUR_PX = 14;
+
 // About Me copy — edit here without touching the layout below.
 const ABOUT_HEADLINE =
   "I'm a designer who simplifies complex ideas and transforms them into impactful experiences.";
@@ -182,6 +191,40 @@ const SHEET_CSS = `
   background: rgba(0, 0, 0, 0.18);
 }
 
+/* Frosted photo that clears by itself (see FROST_* at the top of this file).
+   Paused until the photo has loaded, so the hold time starts from then. The
+   photo is scaled up a little while blurred so the blur never shows a soft
+   edge at the circle's rim. */
+.elie-photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+  filter: blur(${FROST_BLUR_PX}px);
+  animation: elieFrostClear ${FROST_FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1) ${FROST_HOLD_MS}ms both paused;
+}
+.elie-photo-img[data-loaded="true"] { animation-play-state: running; }
+.elie-photo-frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(10, 12, 20, 0) 0%,
+    rgba(10, 12, 20, 0.1) 65%,
+    rgba(10, 12, 20, 0.45) 100%
+  );
+  animation: elieFrostVignette ${FROST_FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1) ${FROST_HOLD_MS}ms both paused;
+}
+.elie-photo-frost[data-loaded="true"] { animation-play-state: running; }
+@keyframes elieFrostClear {
+  to { transform: scale(1); filter: blur(0); }
+}
+@keyframes elieFrostVignette {
+  to { opacity: 0; }
+}
+
 .elie-typing-dot {
   width: 8px;
   height: 8px;
@@ -213,6 +256,8 @@ const SHEET_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .elie-char { transition: none; }
   .elie-chat-mood { animation: none; }
+  .elie-photo-img { animation: none; transform: none; filter: none; }
+  .elie-photo-frost { display: none; }
   .elie-sheet, .elie-backdrop, .elie-sheet-inner { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
 }
 `;
@@ -283,8 +328,11 @@ function ProfileCircle({
 }) {
   // Tries each filename in PROFILE_SRC_CANDIDATES in order and only falls
   // back to the gray circle if none of them load, so a .jpg/.jpeg/.png
-  // mismatch can't leave the circle empty.
+  // mismatch can't leave the circle empty. The photo starts frosted and
+  // clears by itself (see FROST_* at the top). This component is created
+  // fresh each time Elie opens, so the frost starts again every time.
   const [candidate, setCandidate] = useState(0);
+  const [loaded, setLoaded] = useState(false);
 
   if (failed) {
     return (
@@ -295,27 +343,36 @@ function ProfileCircle({
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      key={PROFILE_SRC_CANDIDATES[candidate]}
-      src={PROFILE_SRC_CANDIDATES[candidate]}
-      alt="Sara Del Villar"
+    <div
       style={{
+        position: "relative",
         width: size,
         height: size,
         borderRadius: "50%",
-        objectFit: "cover",
-        display: "block",
+        overflow: "hidden",
+        flexShrink: 0,
         background: "#D9D9D9",
       }}
-      onError={() => {
-        if (candidate < PROFILE_SRC_CANDIDATES.length - 1) {
-          setCandidate(candidate + 1);
-        } else {
-          onFail();
-        }
-      }}
-    />
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        key={PROFILE_SRC_CANDIDATES[candidate]}
+        src={PROFILE_SRC_CANDIDATES[candidate]}
+        alt="Sara Del Villar"
+        className="elie-photo-img"
+        data-loaded={loaded}
+        draggable={false}
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (candidate < PROFILE_SRC_CANDIDATES.length - 1) {
+            setCandidate(candidate + 1);
+          } else {
+            onFail();
+          }
+        }}
+      />
+      <div className="elie-photo-frost" data-loaded={loaded} aria-hidden="true" />
+    </div>
   );
 }
 

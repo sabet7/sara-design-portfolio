@@ -1041,20 +1041,6 @@ export default function Header() {
           </div>,
           document.body
         )}
-
-      <span
-        style={{
-          position: "fixed",
-          bottom: 16,
-          right: 16,
-          fontSize: 10,
-          color: "#b3b3b3",
-          fontWeight: 400,
-          zIndex: 50,
-        }}
-      >
-        v5
-      </span>
     </>
   );
 }

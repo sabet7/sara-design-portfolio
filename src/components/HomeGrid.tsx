@@ -157,7 +157,7 @@ export default function HomeGrid({ items }: { items: CardData[] }) {
             key={item.slug}
             href={item.href}
             className="sdv-home-card"
-            style={item.featured ? ({ "--dot-w": "20px" } as React.CSSProperties) : undefined}
+            style={{ "--dot-w": item.featured ? "20px" : undefined } as React.CSSProperties}
           >
             <ProjectCard
               slug={item.slug}

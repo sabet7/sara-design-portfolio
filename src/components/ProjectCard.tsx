@@ -152,10 +152,10 @@ export default function ProjectCard({
             marginLeft: "auto",
             flexShrink: 0,
             whiteSpace: "nowrap",
-            fontWeight: 300,
+            fontWeight: 400,
             fontSize: 12,
             lineHeight: 1.2,
-            opacity: 0.6,
+            color: "rgb(var(--fg-muted))",
           }}
         >
           {year}
@@ -196,7 +196,7 @@ export default function ProjectCard({
           <p
             style={{
               margin: "var(--card-title-sub, 3px) 0 0",
-              fontWeight: 300,
+              fontWeight: 400,
               fontSize: 13,
               lineHeight: "17px",
               color: "rgb(var(--fg-muted))",
@@ -237,6 +237,7 @@ export default function ProjectCard({
       >
         <div
           className="project-card-media"
+          data-card-media={slug}
           style={
             {
               "--accent": ACCENT[variant],
@@ -252,7 +253,7 @@ export default function ProjectCard({
             <span>Image</span>
           </div>
 
-          <ViewTransition name={`project-media-${slug}`}>
+          <ViewTransition name={`project-media-${slug}`} default="none">
             {showGif ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

@@ -81,17 +81,17 @@
 :root[data-dimmer-stage="dusk"] {
   --bg: 87 87 87;
   --fg: 235 230 235;
-  --fg-muted: 170 165 175;
+  --fg-muted: 240 237 242;
 }
 :root[data-dimmer-stage="charcoal"] {
   --bg: 35 35 38;
   --fg: 230 230 230;
-  --fg-muted: 150 150 155;
+  --fg-muted: 218 218 224;
 }
 :root[data-dimmer-stage="near-black"] {
   --bg: 8 8 9;
   --fg: 220 220 220;
-  --fg-muted: 120 120 125;
+  --fg-muted: 190 190 196;
 }
 
 body {
@@ -196,12 +196,10 @@ body {
   animation: elieDotPulse 1.1s ease-in-out infinite;
 }
 
-/* Replaces the old diagonal gray-stripe skeleton: a soft cream base (close
-   to the site's own background tone rather than flat gray) with a light
-   sweep that moves across it on a loop, instead of a static striped
-   pattern. overflow: hidden on the parent keeps the sweep's pseudo-element
-   clipped to this box's own rounded corners rather than bleeding past
-   them. */
+/* The soft gray base of a card image box, visible behind the image while it
+   loads. When the image is slow, the ink bloom (SkeletonImage.module.css)
+   plays on top of it. overflow: hidden keeps everything inside the box's
+   rounded corners. */
 .project-card-placeholder {
   position: absolute;
   inset: 0;
@@ -214,26 +212,6 @@ body {
   color: var(--color-gray-light);
   font-size: 11px;
   background: var(--color-gray-soft);
-}
-
-.project-card-placeholder::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    rgba(252, 253, 255, 0) 0%,
-    rgba(252, 253, 255, 0.8) 50%,
-    rgba(252, 253, 255, 0) 100%
-  );
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
-}
-
-@keyframes skeleton-shimmer {
-  100% {
-    transform: translateX(100%);
-  }
 }
 
 /* .sara-float-nav sits fixed at bottom:24px with z-index:9100 — way above
@@ -315,7 +293,7 @@ body {
 }
 
 .detail-subtitle {
-  font-weight: 300;
+  font-weight: 400;
   color: var(--color-text-muted);
   margin: 0 0 var(--sp-sub-tags);
 }
@@ -344,6 +322,7 @@ body {
   align-items: flex-end;
   gap: 4px;
   font-size: 13px;
+  font-weight: 500;
   color: var(--color-text-light-muted);
   white-space: nowrap;
 }
@@ -614,7 +593,7 @@ body {
 
 .exploration-oneliner {
   font-size: 18px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.3;
   color: var(--color-text-muted);
   margin: 0 0 var(--sp-sub-tags);
@@ -625,6 +604,7 @@ body {
   flex-wrap: wrap;
   gap: 4px 16px;
   font-size: 13px;
+  font-weight: 500;
   color: var(--color-text-light-muted);
   margin-bottom: 1.5rem;
 }
@@ -1049,6 +1029,27 @@ body {
   --sv-noise-o: 0.5;
   --sv-glare-o: 0.8;
 }
+/* Gray (dusk) stage: the nav was staying the 90% white of the light stages,
+   which is almost opaque, so it read as a white bar and the gray page never
+   came through. Here the glass takes the page's gray: a translucent gray
+   gradient (the page gray is 87,87,87), lighter at the top edge, with the
+   blur kept so the cards behind show through softly. The contrast boost is
+   dropped because it was pushing mid-grays darker. Text turns light (see the
+   .float-nav-item rules below). The glass is a little darker than the page
+   gray so the orange active link stays readable. To make the glass clearer, lower the two
+   alpha values (0.6 / 0.78); to make it more solid, raise them. */
+:root[data-dimmer-stage="dusk"] .sara-float-nav {
+  background: linear-gradient(180deg, rgba(104, 104, 104, 0.6) 0%, rgba(58, 58, 58, 0.78) 100%);
+  backdrop-filter: blur(44px) saturate(160%);
+  -webkit-backdrop-filter: blur(44px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.35),
+    0 3px 10px rgba(0, 0, 0, 0.25),
+    inset 0 0 22px rgba(255, 255, 255, 0.08);
+  --sv-noise-o: 0.4;
+  --sv-glare-o: 0.9;
+}
 /* Overlay-blended grain all but vanishes on a near-black base, so on the
    dark stages the grain is blended with soft-light instead, which shows
    up as fine light speckle like the old Webflow nav. */
@@ -1087,7 +1088,7 @@ body {
   transition: background 0.2s ease, color 0.2s ease, font-weight 0.2s ease;
 }
 :root[data-dimmer-stage="dusk"] .float-nav-item {
-  --nav-from: var(--color-text);
+  --nav-from: rgb(var(--fg));
 }
 /* An empty divider element sits between Fun and About in LiquidNav.tsx. It
    has no width, but the nav's gap was still applied on both sides of it,
@@ -1132,15 +1133,23 @@ body {
   opacity: 0.35;
   pointer-events: none;
 }
-/* The nav glass stays light through the gray (dusk) stage and only turns
-   dark at charcoal/near-black, but dusk's text color (--fg) is near-white,
-   which vanished on the light glass. Dark text there instead. */
+/* The nav glass now turns gray in the dusk stage (see above), so its links
+   use the stage's light text color like the rest of the page. */
 :root[data-dimmer-stage="dusk"] .float-nav-item:not(.active) {
-  color: var(--color-text);
+  color: rgb(var(--fg));
 }
 .float-nav-item:hover:not(.active) {
   background: rgba(0, 0, 0, 0.07);
   font-weight: 500;
+}
+:root[data-dimmer-stage="dusk"] .float-nav-item:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.14);
+}
+/* A lighter orange for the active link on the gray glass. The brand orange
+   is too dim against gray. */
+:root[data-dimmer-stage="dusk"] .float-nav-item.active {
+  color: #ff7a45;
+  --color-brand-orange: #ff7a45; /* the letter wave reads this too */
 }
 /* The active link: bold orange text. Each time a link becomes active its
    letters play a wave, one after another: each swells forward and turns
@@ -1361,6 +1370,7 @@ body {
    two stages — same threshold .hover-circle-light/dark already switch
    at, just above. If a future icon ever isn't pure black/white line
    art, swap this for real light/dark asset files instead. */
+:root[data-dimmer-stage="dusk"] .weather-icon,
 :root[data-dimmer-stage="charcoal"] .weather-icon,
 :root[data-dimmer-stage="near-black"] .weather-icon {
   filter: invert(1);
@@ -1511,7 +1521,7 @@ body {
   animation: modalFadeIn 0.25s ease both;
 }
 .detail-modal-backdrop.is-closing {
-  animation: modalFadeOut 0.2s ease both;
+  animation: modalFadeOut var(--modal-close-ms, 0.2s) ease both;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1762,5 +1772,207 @@ h6.exploration-heading { font-weight: 700; }
   }
   .coming-soon-art {
     min-height: 14rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Header icons on the gray (dusk) stage. The resume, link and GitHub icons
+   are black ink, and the header is gray at dusk, so they are inverted to
+   white there as well (they already were at charcoal and near-black, in
+   Header.tsx).
+   ------------------------------------------------------------------ */
+:root[data-dimmer-stage="dusk"] .sdv-nav-icon {
+  filter: invert(1);
+}
+
+/* ------------------------------------------------------------------
+   MODAL MOTION AND THE OTHER-WORK PANEL (Modal.tsx)
+   ------------------------------------------------------------------ */
+
+/* The card and the panel sit side by side in this row. The row is centered
+   in the window; the card shrinks to make room when the panel opens, which
+   is what moves the card to the left. */
+.detail-modal-row {
+  --side-w: min(30vw, 440px);   /* width of the other-work panel */
+  --side-gap: 1.25rem;          /* space between the card and the panel */
+  --side-ms: 0.7s;              /* opening time (closing is quicker) */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+}
+.detail-modal-row > .detail-card {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.detail-side {
+  position: relative;
+  z-index: 0;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #FCFDFF;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* Pulled out from behind the card: it starts tucked against the card's
+     edge and slightly turned, and settles as it opens. */
+  transform: translateX(-28px) rotate(-0.6deg);
+  transition:
+    width 0.5s cubic-bezier(0.6, 0, 0.2, 1),
+    margin-left 0.5s cubic-bezier(0.6, 0, 0.2, 1),
+    opacity 0.3s ease 0.2s,
+    transform 0.5s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s linear 0.5s;
+}
+.detail-modal-row[data-side="open"] .detail-side {
+  width: var(--side-w);
+  margin-left: var(--side-gap);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    width var(--side-ms) cubic-bezier(0.3, 0, 0.1, 1),
+    margin-left var(--side-ms) cubic-bezier(0.3, 0, 0.1, 1),
+    opacity 0.3s ease,
+    transform var(--side-ms) cubic-bezier(0.3, 0, 0.1, 1),
+    visibility 0s;
+}
+.detail-side-inner {
+  box-sizing: border-box;
+  width: var(--side-w);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 1.75rem;
+  animation: detailSideSwap 0.3s ease both;
+}
+@keyframes detailSideSwap {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.detail-side .detail-close {
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+}
+.detail-side-title {
+  display: block;
+  margin: 0 2.5rem 0.75rem 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+.detail-side-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 1rem;
+  border-radius: 8px;
+}
+.detail-side-text {
+  display: block;
+  margin: 0 0 var(--sp-paragraph);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+.detail-side-visit {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* One picture or video from an other-work item's `images` list, with an
+   optional caption under it. These are spans (not <figure>) on purpose: on the
+   full-page route they sit inside a paragraph. */
+.detail-side-fig {
+  display: block;
+  margin: 0 0 1.25rem;
+}
+.detail-side-fig .detail-side-img {
+  margin: 0 0 0.5rem;
+}
+.detail-side-caption {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+  color: var(--color-text-light-muted);
+}
+
+/* The words in the text that open the panel (<OtherWork> in the MDX). */
+.detail-other-link {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 0.18em solid var(--color-brand-orange);
+  border-radius: 2px;
+  padding: 0 0.12em;
+  margin: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.detail-other-link:hover,
+.detail-other-link[aria-expanded="true"] {
+  background: rgba(255, 84, 10, 0.16);
+}
+/* On the full-page route there is no modal, so the same content opens
+   under the text instead. */
+.detail-other-inline {
+  display: block;
+  margin: 0.75rem 0 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  background: rgba(168, 168, 168, 0.12);
+}
+.detail-other-inline .detail-side-title {
+  margin-right: 0;
+  font-size: 1.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-side,
+  .detail-modal-row[data-side="open"] .detail-side {
+    transition: none;
+  }
+  .detail-side-inner { animation: none; }
+}
+
+/* Phones: no room beside the card, so the panel is a sheet that slides up
+   from the bottom (above the nav). */
+@media (max-width: 640px) {
+  .detail-modal-row { display: block; }
+  .detail-side,
+  .detail-modal-row[data-side="open"] .detail-side {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 310;
+    width: auto;
+    margin: 0;
+    border-radius: 14px 14px 0 0;
+    opacity: 1;
+  }
+  .detail-side {
+    transform: translateY(100%);
+    transition: transform 0.45s cubic-bezier(0.6, 0, 0.2, 1), visibility 0s linear 0.45s;
+  }
+  .detail-modal-row[data-side="open"] .detail-side {
+    transform: none;
+    transition: transform 0.55s cubic-bezier(0.3, 0, 0.1, 1), visibility 0s;
+  }
+  .detail-side-inner {
+    width: auto;
+    max-height: 75vh;
+    /* Clears the floating nav at the bottom of the window. */
+    padding-bottom: 94px;
   }
 }
