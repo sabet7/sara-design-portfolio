@@ -68,13 +68,31 @@ function getText(children: ReactNode): string {
 // add a caption in quotes after the path for ONLY the images that should have
 // one: ![alt text](/media/... "Caption shown under the image"). The alt text
 // is never shown; it stays hidden for screen readers.
-function MdxImage({ title, alt, ...rest }: React.ComponentProps<"img">) {
-  // eslint-disable-next-line @next/next/no-img-element
-  const image = <img alt={alt ?? ""} {...rest} />;
-  if (!title) return image;
+// A path ending in .mp4, .webm or .mov plays as a muted, looping video (same
+// as the design explorations), so a demo video is written exactly like an
+// image: ![Final demo video](/media/.../demo.mp4)
+const VIDEO_EXT = /\.(mp4|webm|mov)(\?.*)?$/i;
+
+function MdxImage({ title, alt, src, ...rest }: React.ComponentProps<"img">) {
+  const media =
+    typeof src === "string" && VIDEO_EXT.test(src) ? (
+      <video
+        src={src}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-label={alt || undefined}
+      />
+    ) : (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img alt={alt ?? ""} src={src} {...rest} />
+    );
+  if (!title) return media;
   return (
     <span className="media-figure">
-      {image}
+      {media}
       <span className="media-caption">{title}</span>
     </span>
   );

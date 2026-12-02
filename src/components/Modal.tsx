@@ -19,9 +19,8 @@ import { usePathname, useRouter } from "next/navigation";
 //   PULL_OUT_MS / PULL_IN_MS  how long opening / closing takes
 //   PULL_OUT_EASE / PULL_IN_EASE  the easing of each
 //   SWAY_DEG  how far the modal turns while it moves (0 = no sway)
-// The cards behind step back while a modal is open (see "html[data-card-open]"
-// in globals.css). If a modal is opened with no card on the page to come from
-// (a direct link, for example), it just fades in as before.
+// If a modal is opened with no card on the page to come from (a direct link,
+// for example), it just fades in as before.
 // ---------------------------------------------------------------------------
 const PULL_OUT_MS = 900;
 const PULL_IN_MS = 650;
@@ -297,11 +296,9 @@ export default function Modal({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The cards behind step back while the modal is open.
+  // Leaving the page closes the other-work panel.
   useEffect(() => {
-    document.documentElement.setAttribute("data-card-open", "");
     return () => {
-      document.documentElement.removeAttribute("data-card-open");
       setOtherWork(null);
     };
   }, []);
@@ -310,7 +307,6 @@ export default function Modal({ children }: { children: React.ReactNode }) {
     if (closingRef.current) return;
     closingRef.current = true;
     setOtherWork(null);
-    document.documentElement.removeAttribute("data-card-open");
 
     const card = cardRef.current;
     const from = card && !prefersReducedMotion() ? findCardRect(pathname) : null;
