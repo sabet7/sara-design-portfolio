@@ -26,10 +26,10 @@ The business was growing, but its current system could not keep up. Paper ticket
 ###### SOLUTION
 ## A self-service kiosk working in tandem with a work management system 
 {/* An all in one work management order system that works with a customer facing kiosk to streamline daily operations and provides sales data so that the owner can monitor business growth. */} 
-The new system is one platformt hat connects custoemr service, daily operations, and management. Each role gets its own view:
+The new system is one platform that connects customer service, daily operations, and management. Each role gets its own view:
 - **Customers** use the kiosks to drop of garments, which generates a unique ticket. 
 - **Tailors** see tickets sorted and prioritized by pick up date as soon as they enter the system and can track the lifecycle of the ticket. 
-- **Head tailor** reviews each finished job. A grament cannot be marked complete without the head tailor's approval. 
+- **Head tailor** reviews each finished job. A garment cannot be marked complete without the head tailor's approval. 
 - **The owner** sees completed order as sales, with quarterly growth at a glance.  
 
 ###### Discovery
@@ -38,9 +38,9 @@ While redesigning the shop's website in 2023, I had the opportunity to work in t
 
 The store relied heavily on ticket stubs because that is the mental model: many alteration shops around New York rely on ticketbooks, and that is how it has always been done. However, for a growing business, this system delayed operations that eventually reached customers. 
 
-Based on what I saw at the store, I sketched an internal system and shared it with the owners taht year. It took about a year of conversations before they agreed it was needed and the project officially started in 2025.
+Based on what I saw at the store, I sketched an internal system and shared it with the owners that year. It took about a year of conversations before they agreed it was needed and the project officially started in 2025.
 
-##Mapping out the employee and user journeys
+## Mapping out the employee and user journeys
 
 ![Service blueprint of operations](/media/case-studies/alterations-rc-sst/content/alterations-service-blueprint.png)
 
@@ -50,7 +50,7 @@ The service blueprint showed where front-facing and back-end operations broke do
 -  Cognitive overload: tailors occupied two roles at once, tailors and sales associates. 
 - Unstructured legacy system: the process relied on analog artifacts, which left no room for automation or organization. 
 
-Key Insight: Daily operations depended on information custoemrs provided, but the system did not use taht information well. ‍
+Key Insight: Daily operations depended on information custoemrs provided, but the system did not use that information well. ‍
 
 ###### Research
 ##### Competitive analysis
@@ -58,7 +58,7 @@ Key Insight: Daily operations depended on information custoemrs provided, but th
 
 Although there are many business management and work management software available, they were incompatible for a tailoring business. They were best suited for projects and IT-related tasks, not for handling or managing garments. 
 
-Among tailoring-specific platforms (Orderry, Atelierware, and others), Geelus came closest to fitting tailoring nad dry cleaning needs. 
+Among tailoring-specific platforms (Orderry, Atelierware, and others), Geelus came closest to fitting tailoring and dry cleaning needs. 
 
 ![Geelus UI is too complicated for employees](/media/case-studies/alterations-rc-sst/content/geelus-2.png)
 
@@ -85,7 +85,7 @@ The first access point was the self-service kiosk. I gave the kiosk simple reque
 
 ###### Engineering + Design
 ## Linking the self-service kiosk to operations.
-With pick-ups moved to the kiosk, tailors got back time the had to spend at the counter. However, desiging the pick up flow was a challenge. 
+With pick-ups moved to the kiosk, tailors got back time the had to spend at the counter. However, designing the pick up flow was a challenge. 
 
 How could the system keep a history of picked-up items for the owners while constantly freeing up space for new ones?
 
@@ -93,9 +93,9 @@ I approached it like an engineer, starting with the data structures:
 
 - ** Tickets** get a randomized ID when they enter the system, so any ticket can be looked up directly, whatever order it arrived in. 
 - **Lockers** are a fixed array of 10 slots, one for each cubicle in the store. A finished garment takes the first empty slot, and the customer's notification includes the locker number. When the customer picks up the garment, either by paying or closing the pick-up flow, the slot clears and it is ready for the next garment. 
-- **Overflow** is a queue. If all 10 lockers are full, finished garments wait in line, first in,  first out, and take the next slot taht opens. 
+- **Overflow** is a queue. If all 10 lockers are full, finished garments wait in line, first in,  first out, and take the next slot that opens. 
 
-A fixed array worked best for the lockers becayse the number of lockers in the store would never change and each slot is mapped to physical cubicle. 
+A fixed array worked best for the lockers because the number of lockers in the store would never change and each slot is mapped to physical cubicle. 
 
 The next challenge was data. 
 
@@ -104,12 +104,16 @@ The owners needed a history of payments and completed orders, but customers need
 <VoiceNote src="/media/case-studies/alterations-rc-sst/content/voice-note-alterations-engineering-process.mp3" label="On engineering"/>
 
 ### Co-creating the MVP with Claude and publishing on Vercel to stress test new system 
-To test the design, I wanted to create a working prototype that employees and customers could use. The objective was whether the system changed daily operations and how customers would use the kiosk in real time. 
+To test the design, I wanted to create a working prototype that employees and customers could use. 
+
+The process for shipping the MVP involved setting up a codespace and GitHub and a SQL tables on Supabase. After setting up, I logged on to Claude to debug and write code of the basic flows and functions. 
+
+The objective was whether the system changed daily operations and how customers would use the kiosk in real time. 
 
 ### Technical limitations and considerations
-The main technical constraint was the existing payment system. Customers pay through a Verifone terminal, and teh receipt is attached to the garment. The new ssytem had to connect to that device rather than replace it. 
+The main technical constraint was the existing payment system. Customers pay through a Verifone terminal, and the receipt is attached to the garment. The new system had to connect to that device rather than replace it. 
 
-After designing the main screens, I set up a GitHub codespace and a staging layer in Supabase, with SQL tables for payments, logins credentials, and ticket information. 
+After designing the main screens, I set up a GitHub codespace and a staging layer in Supabase, with SQL tables for payments, login credentials, and ticket information. From there, I used Claude to write and debug the code for the basic flows and functions, then deployed the MVP on Vercel. 
 
 ![Supabase workflow](/media/case-studies/alterations-rc-sst/content/supabase-set-up.png)
 
@@ -127,7 +131,7 @@ On the customer-facing side, customers can drop off and pick up items without in
 ![Kiosk flow](/media/case-studies/alterations-rc-sst/content/alterations-sst-customer-service.png)
 
 ## Visually tying it all together.
-The customer-facing kiosk and staff dashboards needed to feel like one system, so I created visual guidelines taht also serve as a guide for future designs.  
+The customer-facing kiosk and staff dashboards needed to feel like one system, so I created visual guidelines that also serve as a guide for future designs.  
 
 ![Visual identity](/media/case-studies/alterations-rc-sst/content/alterations-sst-visuals.png)
 
