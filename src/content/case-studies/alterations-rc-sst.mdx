@@ -91,7 +91,7 @@ How could the system keep a history of picked-up items for the owners while cons
 
 I approached it like an engineer, starting with the data structures:
 
-- ** Tickets** get a randomized ID when they enter the system, so any ticket can be looked up directly, whatever order it arrived in. 
+- **Tickets** get a randomized ID when they enter the system, so any ticket can be looked up directly, whatever order it arrived in. 
 - **Lockers** are a fixed array of 10 slots, one for each cubicle in the store. A finished garment takes the first empty slot, and the customer's notification includes the locker number. When the customer picks up the garment, either by paying or closing the pick-up flow, the slot clears and it is ready for the next garment. 
 - **Overflow** is a queue. If all 10 lockers are full, finished garments wait in line, first in,  first out, and take the next slot that opens. 
 
