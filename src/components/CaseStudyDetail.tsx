@@ -6,6 +6,8 @@ import DetailSidebar from "@/components/DetailSidebar";
 import VoiceNote from "@/components/voice-note/VoiceNote";
 import PasswordGate from "@/components/PasswordGate";
 import DuolingoCharacter from "@/components/duolingo-character/DuolingoCharacter";
+import StoreWalkthrough from "@/components/StoreWalkthrough";
+import TokenExplorer from "@/components/TokenExplorer";
 import { OtherWorkLink } from "@/components/Modal";
 
 function slugify(text: string): string {
@@ -123,6 +125,8 @@ const mdxComponents = {
   img: MdxImage,
   VoiceNote,
   DuolingoCharacter,
+  StoreWalkthrough,
+  TokenExplorer,
 };
 
 // "Coming soon" layout, used when a project's frontmatter has

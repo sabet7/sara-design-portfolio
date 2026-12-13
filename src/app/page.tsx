@@ -42,10 +42,10 @@ export default function Home() {
           now, no more flex row / FrostedReveal here. */}
       <div className="home-hero">
         <h1 className="home-intro-heading">
-          I'm a product designer who loves untangling complex problems.
+          Product designer who loves untangling complex problems.
         </h1>
         <p className="home-intro">
-          Welcome to my digital archive, a place for projects and explorations. I design products and then build them, working across web and product to connect people and meet business goals. I'm a system thinker and a problem solver, and I love to explore new ideas and technologies. Some of what's archived here is shipped and in use (like a tailor shop's work-order system) or in beta. The rest are the result of curiosity and exploration. Browse at your own pace! The weather's fine.
+          Welcome to my digital archive of design projects and explorations. I design products and ship them, owning the whole process: talking to stakeholders, getting buy-in, and shipping solutions that bring businesses and their customers together while meeting business goals. Some of what&apos;s archived here is shipped, in use, or in beta. The rest came from curiosity and exploration.
         </p>
       </div>
       <HomeGrid items={items} />

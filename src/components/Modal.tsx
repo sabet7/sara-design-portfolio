@@ -16,14 +16,19 @@ import { usePathname, useRouter } from "next/navigation";
 // starts at the card's size and position, slightly turned, and grows into
 // place with a small sway. Closing pulls it back into that card. Change the
 // numbers here.
-//   PULL_OUT_MS / PULL_IN_MS  how long opening / closing takes
+//   PULL_OUT_MS / PULL_IN_MS  how long opening / closing takes. The home page
+//     fades its cards and nav behind the modal for the same time (GROW_MS and
+//     GROW_CLOSE_MS in HomeGrid.tsx), so keep them equal. If CLICK_STYLE in
+//     HomeGrid.tsx is changed to "dolly", use 1200 and 700 instead.
 //   PULL_OUT_EASE / PULL_IN_EASE  the easing of each
 //   SWAY_DEG  how far the modal turns while it moves (0 = no sway)
 // If a modal is opened with no card on the page to come from (a direct link,
 // for example), it just fades in as before.
 // ---------------------------------------------------------------------------
-const PULL_OUT_MS = 900;
-const PULL_IN_MS = 650;
+const PULL_OUT_MS = 1300;
+const PULL_IN_MS = 900;
+const pullOutMs = () => PULL_OUT_MS;
+const pullInMs = () => PULL_IN_MS;
 const PULL_OUT_EASE = "cubic-bezier(0.3, 0, 0.1, 1)";
 const PULL_IN_EASE = "cubic-bezier(0.6, 0, 0.3, 1)";
 const SWAY_DEG = 1.2;
@@ -274,6 +279,7 @@ export default function Modal({ children }: { children: React.ReactNode }) {
     const from = findCardRect(pathname);
     if (!from) return;
     const to = card.getBoundingClientRect();
+    const outMs = pullOutMs();
 
     card.animate(
       [
@@ -284,13 +290,13 @@ export default function Modal({ children }: { children: React.ReactNode }) {
         },
         { transform: "none" },
       ],
-      { duration: PULL_OUT_MS, easing: PULL_OUT_EASE, fill: "backwards" }
+      { duration: outMs, easing: PULL_OUT_EASE, fill: "backwards" }
     );
     // The contents appear once the modal is most of the way out.
     Array.from(card.children).forEach((child) => {
       (child as HTMLElement).animate(
         [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }],
-        { duration: PULL_OUT_MS, easing: "ease-out", fill: "backwards" }
+        { duration: outMs, easing: "ease-out", fill: "backwards" }
       );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -307,6 +313,8 @@ export default function Modal({ children }: { children: React.ReactNode }) {
     if (closingRef.current) return;
     closingRef.current = true;
     setOtherWork(null);
+    // Tells the home page to bring itself back (the click zoom in reverse).
+    window.dispatchEvent(new Event("sdv:modal-closing"));
 
     const card = cardRef.current;
     const from = card && !prefersReducedMotion() ? findCardRect(pathname) : null;
@@ -322,19 +330,20 @@ export default function Modal({ children }: { children: React.ReactNode }) {
 
     // Pull back into the card.
     const to = card.getBoundingClientRect();
-    setCloseMs(PULL_IN_MS);
+    const inMs = pullInMs();
+    setCloseMs(inMs);
     setClosing(true);
     card.animate(
       [{ transform: "none" }, { transform: transformOnto(from, to, SWAY_DEG * 0.7) }],
-      { duration: PULL_IN_MS, easing: PULL_IN_EASE, fill: "forwards" }
+      { duration: inMs, easing: PULL_IN_EASE, fill: "forwards" }
     );
     Array.from(card.children).forEach((child) => {
       (child as HTMLElement).animate(
         [{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }],
-        { duration: PULL_IN_MS, easing: "ease-in", fill: "forwards" }
+        { duration: inMs, easing: "ease-in", fill: "forwards" }
       );
     });
-    timerRef.current = setTimeout(() => router.back(), PULL_IN_MS);
+    timerRef.current = setTimeout(() => router.back(), inMs);
   }
 
   useEffect(() => {
